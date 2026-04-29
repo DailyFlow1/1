@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Flow — Personal Productivity Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- ============================================================
+       STYLES — All visual design lives here
+       ============================================================ -->
+  <style>
+    /* ── CSS Variables (Design Tokens) ── */
+    :root {
+      --bg:        #F7F3EE;
+      --surface:   #FFFFFF;
+      --surface2:  #F0EBE3;
+      --border:    #E5DDD4;
+      --text:      #2C2825;
+      --muted:     #9A8F87;
+      --accent:    #C96B3F;
+      --accent2:   #6B8F71;
+      --accent3:   #5B7EA8;
+      --mood-happy:#F5C842;
+      --mood-ok:   #A8C5DA;
+      --mood-sad:  #C9A0C0;
+      --radius:    16px;
+      --shadow:    0 4px 24px rgba(44,40,37,0.08);
+      --trans:     0.25s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    /* ── Header / Hero ── */
+    header {
+      background: var(--text);
+      color: #F7F3EE;
+      padding: 48px 32px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(201,107,63,.25) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 80%, rgba(91,126,168,.2) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .header-date {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.15;
+    }
+    .quote-box {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(.95rem, 2vw, 1.1rem);
+      color: rgba(247,243,238,.75);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .quote-box span { color: var(--accent); font-style: normal; font-weight: 700; }
+
+    /* ── Main grid layout ── */
+    main {
+      max-width: 1100px;
+      margin: 40px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── Card Base ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      animation: cardIn .5s ease both;
+      transition: box-shadow var(--trans), transform var(--trans);
+    }
+    .card:hover { box-shadow: 0 8px 40px rgba(44,40,37,.13); transform: translateY(-2px); }
+
+    /* Staggered card entrance */
+    .card:nth-child(1) { animation-delay: .05s; }
+    .card:nth-child(2) { animation-delay: .10s; }
+    .card:nth-child(3) { animation-delay: .15s; }
+    .card:nth-child(4) { animation-delay: .20s; }
+    .card:nth-child(5) { animation-delay: .25s; }
+    .card:nth-child(6) { animation-delay: .30s; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .card-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    /* Icon color themes */
+    .icon-todo    { background: #FDE8DC; }
+    .icon-water   { background: #D8EDF5; }
+    .icon-workout { background: #D8EDD9; }
+    .icon-skills  { background: #EDE3F5; }
+    .icon-mood    { background: #FDF3D8; }
+    .icon-pomodoro{ background: #F5D8D8; }
+
+    /* ── Shared UI Elements ── */
+    input[type="text"], textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color var(--trans), box-shadow var(--trans);
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(201,107,63,.12);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .875rem;
+      font-weight: 500;
+      transition: all var(--trans);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #b85a30; transform: scale(1.03); }
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-sm { padding: 6px 12px; font-size: .8rem; }
+
+    /* ── 1. TO-DO LIST ── */
+    .todo-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .todo-input-row input { flex: 1; }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      transition: opacity var(--trans), background var(--trans);
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .todo-item.done { opacity: .55; background: var(--surface2); }
+    .todo-check {
+      width: 20px; height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid; place-items: center;
+      transition: all var(--trans);
+      background: transparent;
+    }
+    .todo-check.checked {
+      background: var(--accent2);
+      border-color: var(--accent2);
+    }
+    .todo-check.checked::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 700; }
+    .todo-text { flex: 1; font-size: .9rem; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--muted); }
+    .todo-del {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); font-size: 16px;
+      transition: color var(--trans);
+      line-height: 1;
+      padding: 2px;
+    }
+    .todo-del:hover { color: #c0392b; }
+    .todo-stats {
+      margin-top: 12px;
+      font-size: .8rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* ── 2. WATER TRACKER ── */
+    .water-display {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .water-count {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--accent3);
+      line-height: 1;
+    }
+    .water-label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+    .water-glasses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .glass {
+      font-size: 24px;
+      opacity: .2;
+      transition: all var(--trans);
+      transform: scale(0.9);
+    }
+    .glass.filled {
+      opacity: 1;
+      transform: scale(1.05);
+      filter: drop-shadow(0 2px 4px rgba(91,126,168,.3));
+    }
+    .water-btns { display: flex; gap: 8px; }
+
+    /* ── 3. WORKOUT TRACKER ── */
+    .workout-list { display: flex; flex-direction: column; gap: 10px; }
+    .workout-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--trans);
+      user-select: none;
+    }
+    .workout-item:hover { border-color: var(--accent2); }
+    .workout-item.done {
+      background: #EDF5EE;
+      border-color: var(--accent2);
+    }
+    .workout-name { font-size: .9rem; font-weight: 500; }
+    .workout-badge {
+      font-size: .75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--surface2);
+      color: var(--muted);
+      font-weight: 500;
+      transition: all var(--trans);
+    }
+    .workout-item.done .workout-badge {
+      background: var(--accent2);
+      color: #fff;
+    }
+    .workout-progress {
+      margin-top: 14px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .progress-bar-wrap {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent2), #8fc495);
+      border-radius: 99px;
+      transition: width .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── 4. SKILLS TRACKER ── */
+    .skills-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .skill-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      animation: slideIn .3s ease;
+    }
+    .skill-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .skill-content { flex: 1; }
+    .skill-name-input, .skill-note-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      resize: none;
+    }
+    .skill-name-input {
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: 4px;
+    }
+    .skill-note-input {
+      font-size: .82rem;
+      color: var(--muted);
+      min-height: 36px;
+    }
+    .skill-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px; padding: 2px; }
+    .skill-del:hover { color: #c0392b; }
+
+    /* ── 5. MOOD TRACKER ── */
+    .mood-buttons {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .mood-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 16px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all var(--trans);
+    }
+    .mood-btn:hover { border-color: var(--muted); transform: translateY(-2px); }
+    .mood-btn .emoji { font-size: 2rem; }
+    .mood-btn[data-mood="happy"].active  { border-color: var(--mood-happy); background: #FEF9E7; color: var(--text); }
+    .mood-btn[data-mood="neutral"].active{ border-color: var(--mood-ok);    background: #EAF4FA; color: var(--text); }
+    .mood-btn[data-mood="sad"].active    { border-color: var(--mood-sad);    background: #F7EDF7; color: var(--text); }
+    .mood-result {
+      padding: 14px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: .88rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 48px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mood-result strong { color: var(--text); }
+
+    /* ── 6. POMODORO TIMER ── */
+    .pomo-display {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .pomo-mode-label {
+      font-size: .78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .pomo-time {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -2px;
+      line-height: 1;
+      transition: color var(--trans);
+    }
+    .pomo-time.break { color: var(--accent2); }
+    .pomo-ring-wrap {
+      position: relative;
+      width: 140px; height: 140px;
+      margin: 0 auto 18px;
+    }
+    .pomo-ring {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0deg, var(--border) 0deg);
+      display: grid; place-items: center;
+      transition: background .5s linear;
+    }
+    .pomo-ring-inner {
+      width: 110px; height: 110px;
+      background: var(--surface);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .pomo-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .pomo-sessions {
+      text-align: center;
+      margin-top: 12px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .session-dots { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+    .session-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background var(--trans);
+    }
+    .session-dot.done { background: var(--accent); }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      header { padding: 36px 20px 30px; }
+      main { gap: 16px; }
+      .card { padding: 22px 18px; }
+      .water-count { font-size: 2.8rem; }
+      .pomo-time { font-size: 3rem; }
+    }
+
+    /* ── Scrollbar (aesthetic touch) ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       HEADER — Date, title, motivational quote
+       ============================================================ -->
+  <header>
+    <p class="header-date" id="headerDate"></p>
+    <h1>Daily Flow ✦</h1>
+    <p class="quote-box" id="quoteBox">Loading your daily spark…</p>
+  </header>
+
+  <!-- ============================================================
+       MAIN — Six productivity cards
+       ============================================================ -->
+  <main>
+
+    <!-- ── 1. TO-DO LIST ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-todo">📝</div>
+        <h2 class="card-title">To-Do List</h2>
+      </div>
+      <div class="todo-input-row">
+        <input type="text" id="todoInput" placeholder="Add a new task…" maxlength="120" />
+        <button class="btn btn-primary" onclick="addTodo()">Add</button>
+      </div>
+      <ul class="todo-list" id="todoList"></ul>
+      <p class="todo-stats" id="todoStats"></p>
+    </div>
+
+    <!-- ── 2. WATER TRACKER ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-water">💧</div>
+        <h2 class="card-title">Water Tracker</h2>
+      </div>
+      <div class="water-display">
+        <div class="water-count" id="waterCount">0</div>
+        <div class="water-label">of 8 glasses today</div>
+      </div>
+      <div class="water-glasses" id="waterGlasses"></div>
+      <div class="water-btns">
+        <button class="btn btn-primary" style="flex:1" onclick="addWater()">＋ Add Glass</button>
+        <button class="btn btn-ghost" onclick="resetWater()">Reset</button>
+      </div>
+    </div>
+
+    <!-- ── 3. WORKOUT TRACKER ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-workout">🏃</div>
+        <h2 class="card-title">Workout Tracker</h2>
+      </div>
+      <div class="workout-list" id="workoutList"></div>
+      <div class="workout-progress">
+        <span id="workoutStats">0 / 0 completed</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="workoutBar" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. SKILLS TRACKER ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-skills">🌱</div>
+        <h2 class="card-title">Skills in Progress</h2>
+      </div>
+      <div class="skills-area" id="skillsList"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:12px; width:100%" onclick="addSkill()">＋ Add Skill</button>
+    </div>
+
+    <!-- ── 5. MOOD TRACKER ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-mood">🌤</div>
+        <h2 class="card-title">Mood Check-In</h2>
+      </div>
+      <div class="mood-buttons">
+        <button class="mood-btn" data-mood="happy"   onclick="setMood('happy')">
+          <span class="emoji">😊</span>Happy
+        </button>
+        <button class="mood-btn" data-mood="neutral" onclick="setMood('neutral')">
+          <span class="emoji">😐</span>Okay
+        </button>
+        <button class="mood-btn" data-mood="sad"     onclick="setMood('sad')">
+          <span class="emoji">😔</span>Sad
+        </button>
+      </div>
+      <div class="mood-result" id="moodResult">How are you feeling today?</div>
+    </div>
+
+    <!-- ── 6. POMODORO TIMER ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon icon-pomodoro">🍅</div>
+        <h2 class="card-title">Pomodoro Timer</h2>
+      </div>
+      <div class="pomo-display">
+        <div class="pomo-mode-label" id="pomoMode">Focus Session</div>
+        <div class="pomo-ring-wrap">
+          <div class="pomo-ring" id="pomoRing">
+            <div class="pomo-ring-inner">
+              <div class="pomo-time" id="pomoTime">25:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pomo-btns">
+        <button class="btn btn-primary" id="pomoStartBtn" onclick="togglePomodoro()">▶ Start</button>
+        <button class="btn btn-ghost"   onclick="resetPomodoro()">↺ Reset</button>
+      </div>
+      <div class="pomo-sessions">
+        <span id="pomoSessionLabel">Sessions today: 0</span>
+        <div class="session-dots" id="sessionDots"></div>
+      </div>
+    </div>
+
+  </main>
+
+
+  <!-- ============================================================
+       JAVASCRIPT — All app logic lives here
+       ============================================================ -->
+  <script>
+  // ============================================================
+  // UTILITY: Today's date key (used to auto-reset daily data)
+  // ============================================================
+  function todayKey() {
+    return new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+  }
+
+  function ls(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+  function lsSave(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  // ============================================================
+  // HEADER: Date + Motivational Quote
+  // ============================================================
+  const QUOTES = [
+    { text: "Small steps every day build the life you dream of.", author: "— Daily Flow" },
+    { text: "Discipline is choosing between what you want now and what you want most.", author: "— Abraham Lincoln" },
+    { text: "You don't have to be great to start, but you have to start to be great.", author: "— Zig Ziglar" },
+    { text: "The secret of getting ahead is getting started.", author: "— Mark Twain" },
+    { text: "Focus on progress, not perfection.", author: "— Daily Flow" },
+    { text: "An investment in knowledge pays the best interest.", author: "— Benjamin Franklin" },
+    { text: "Take care of your body — it's the only place you have to live.", author: "— Jim Rohn" },
+  ];
+
+  (function initHeader() {
+    const now = new Date();
+    document.getElementById('headerDate').textContent =
+      now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+    const q = QUOTES[now.getDate() % QUOTES.length];
+    document.getElementById('quoteBox').innerHTML =
+      `"${q.text}" <span>${q.author}</span>`;
+  })();
+
+
+  // ============================================================
+  // 1. TO-DO LIST
+  // ============================================================
+  let todos = ls('todos', []);
+
+  function saveTodos() { lsSave('todos', todos); }
+
+  function renderTodos() {
+    const list = document.getElementById('todoList');
+    const stats = document.getElementById('todoStats');
+    list.innerHTML = '';
+
+    todos.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = 'todo-item' + (t.done ? ' done' : '');
+      li.innerHTML = `
+        <div class="todo-check ${t.done ? 'checked' : ''}" onclick="toggleTodo(${i})"></div>
+        <span class="todo-text">${escHtml(t.text)}</span>
+        <button class="todo-del" onclick="deleteTodo(${i})" title="Delete">✕</button>
+      `;
+      list.appendChild(li);
+    });
+
+    const done = todos.filter(t => t.done).length;
+    stats.textContent = todos.length
+      ? `${done} of ${todos.length} task${todos.length !== 1 ? 's' : ''} completed`
+      : 'No tasks yet — add one above!';
+  }
+
+  function addTodo() {
+    const inp = document.getElementById('todoInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    todos.unshift({ text, done: false });
+    saveTodos();
+    renderTodos();
+    inp.value = '';
+    inp.focus();
+  }
+
+  function toggleTodo(i) {
+    todos[i].done = !todos[i].done;
+    saveTodos();
+    renderTodos();
+  }
+
+  function deleteTodo(i) {
+    todos.splice(i, 1);
+    saveTodos();
+    renderTodos();
+  }
+
+  // Allow Enter key to add task
+  document.getElementById('todoInput')
+    .addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+
+  renderTodos();
+
+
+  // ============================================================
+  // 2. WATER TRACKER (auto-reset each new day)
+  // ============================================================
+  const WATER_GOAL = 8;
+
+  function getWater() {
+    const stored = ls('water', { date: '', count: 0 });
+    if (stored.date !== todayKey()) return 0; // new day → reset
+    return stored.count;
+  }
+  function saveWater(n) {
+    lsSave('water', { date: todayKey(), count: n });
+  }
+
+  function renderWater() {
+    const count = getWater();
+    document.getElementById('waterCount').textContent = count;
+    const glasses = document.getElementById('waterGlasses');
+    glasses.innerHTML = '';
+    for (let i = 0; i < WATER_GOAL; i++) {
+      const span = document.createElement('span');
+      span.className = 'glass' + (i < count ? ' filled' : '');
+      span.textContent = '🥤';
+      glasses.appendChild(span);
+    }
+  }
+
+  function addWater() {
+    let n = getWater();
+    if (n >= WATER_GOAL) { alert("You've hit your goal! 🎉 Amazing!"); return; }
+    saveWater(n + 1);
+    renderWater();
+  }
+
+  function resetWater() {
+    saveWater(0);
+    renderWater();
+  }
+
+  renderWater();
+
+
+  // ============================================================
+  // 3. WORKOUT TRACKER (auto-reset each new day)
+  // ============================================================
+  const DEFAULT_WORKOUTS = [
+    '🧘 Morning Stretch',
+    '🚶 Walk / Jog',
+    '💪 Strength Training',
+    '🚴 Cardio Session',
+    '🧗 Core Workout',
+  ];
+
+  function getWorkouts() {
+    const stored = ls('workouts', { date: '', items: DEFAULT_WORKOUTS.map(n => ({ name: n, done: false })) });
+    if (stored.date !== todayKey()) {
+      // New day: reset done status but keep workout names
+      return stored.items.map(it => ({ name: it.name, done: false }));
+    }
+    return stored.items;
+  }
+  function saveWorkouts(items) {
+    lsSave('workouts', { date: todayKey(), items });
+  }
+
+  function renderWorkouts() {
+    const items = getWorkouts();
+    const list = document.getElementById('workoutList');
+    list.innerHTML = '';
+
+    items.forEach((w, i) => {
+      const div = document.createElement('div');
+      div.className = 'workout-item' + (w.done ? ' done' : '');
+      div.innerHTML = `
+        <span class="workout-name">${escHtml(w.name)}</span>
+        <span class="workout-badge">${w.done ? '✓ Done' : 'Pending'}</span>
+      `;
+      div.onclick = () => toggleWorkout(i);
+      list.appendChild(div);
+    });
+
+    const done = items.filter(w => w.done).length;
+    document.getElementById('workoutStats').textContent = `${done} / ${items.length} completed`;
+    document.getElementById('workoutBar').style.width = (done / items.length * 100) + '%';
+  }
+
+  function toggleWorkout(i) {
+    const items = getWorkouts();
+    items[i].done = !items[i].done;
+    saveWorkouts(items);
+    renderWorkouts();
+  }
+
+  renderWorkouts();
+
+
+  // ============================================================
+  // 4. SKILLS TRACKER (persists indefinitely)
+  // ============================================================
+  let skills = ls('skills', [
+    { name: 'Drawing', note: 'Practicing 15 min daily' },
+    { name: 'Coding', note: 'Building a project each week' },
+  ]);
+
+  function saveSkills() { lsSave('skills', skills); }
+
+  function renderSkills() {
+    const list = document.getElementById('skillsList');
+    list.innerHTML = '';
+
+    skills.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'skill-item';
+      div.innerHTML = `
+        <div class="skill-dot"></div>
+        <div class="skill-content">
+          <input class="skill-name-input" type="text" placeholder="Skill name…"
+            value="${escHtml(s.name)}" oninput="updateSkill(${i},'name',this.value)" />
+          <textarea class="skill-note-input" placeholder="Notes, goals, progress…"
+            oninput="updateSkill(${i},'note',this.value)">${escHtml(s.note)}</textarea>
+        </div>
+        <button class="skill-del" onclick="deleteSkill(${i})" title="Remove">✕</button>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function addSkill() {
+    skills.push({ name: '', note: '' });
+    saveSkills();
+    renderSkills();
+    // Focus the new name input
+    const inputs = document.querySelectorAll('.skill-name-input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  }
+
+  function updateSkill(i, field, val) {
+    skills[i][field] = val;
+    saveSkills();
+  }
+
+  function deleteSkill(i) {
+    skills.splice(i, 1);
+    saveSkills();
+    renderSkills();
+  }
+
+  renderSkills();
+
+
+  // ============================================================
+  // 5. MOOD TRACKER (auto-reset each new day)
+  // ============================================================
+  const MOOD_LABELS = {
+    happy:   { emoji: '😊', text: 'Feeling happy and energetic today!' },
+    neutral: { emoji: '😐', text: 'Feeling okay — a regular day.' },
+    sad:     { emoji: '😔', text: 'Feeling a bit low. That\'s okay too 💙' },
+  };
+
+  function getMood() {
+    const stored = ls('mood', { date: '', value: null });
+    if (stored.date !== todayKey()) return null;
+    return stored.value;
+  }
+
+  function setMood(mood) {
+    lsSave('mood', { date: todayKey(), value: mood });
+    renderMood();
+  }
+
+  function renderMood() {
+    const mood = getMood();
+    // Highlight active button
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mood === mood);
+    });
+    const result = document.getElementById('moodResult');
+    if (mood) {
+      const m = MOOD_LABELS[mood];
+      result.innerHTML = `<strong>${m.emoji} ${m.text}</strong>`;
+    } else {
+      result.textContent = 'How are you feeling today?';
+    }
+  }
+
+  renderMood();
+
+
+  // ============================================================
+  // 6. POMODORO TIMER
+  // ============================================================
+  const FOCUS_SECS  = 25 * 60; // 25 minutes
+  const BREAK_SECS  = 5  * 60; // 5 minutes
+
+  let pomoSeconds   = FOCUS_SECS;
+  let pomoRunning   = false;
+  let pomoInterval  = null;
+  let isBreak       = false;
+  let pomoSessions  = ls('pomoSessions', { date: '', count: 0 });
+
+  // Reset session count on new day
+  if (pomoSessions.date !== todayKey()) {
+    pomoSessions = { date: todayKey(), count: 0 };
+    lsSave('pomoSessions', pomoSessions);
+  }
+
+  function renderPomodoro() {
+    const mins = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+    const secs = String(pomoSeconds % 60).padStart(2, '0');
+    document.getElementById('pomoTime').textContent = `${mins}:${secs}`;
+
+    const total = isBreak ? BREAK_SECS : FOCUS_SECS;
+    const elapsed = total - pomoSeconds;
+    const deg = Math.round((elapsed / total) * 360);
+    const color = isBreak ? 'var(--accent2)' : 'var(--accent)';
+    document.getElementById('pomoRing').style.background =
+      `conic-gradient(${color} ${deg}deg, var(--border) ${deg}deg)`;
+
+    document.getElementById('pomoMode').textContent = isBreak ? 'Break Time ☕' : 'Focus Session';
+    document.getElementById('pomoTime').className = 'pomo-time' + (isBreak ? ' break' : '');
+    document.getElementById('pomoStartBtn').textContent = pomoRunning ? '⏸ Pause' : '▶ Start';
+
+    const count = pomoSessions.count;
+    document.getElementById('pomoSessionLabel').textContent = `Sessions today: ${count}`;
+    const dots = document.getElementById('sessionDots');
+    const total_dots = Math.max(4, count);
+    dots.innerHTML = '';
+    for (let i = 0; i < total_dots; i++) {
+      const d = document.createElement('div');
+      d.className = 'session-dot' + (i < count ? ' done' : '');
+      dots.appendChild(d);
+    }
+  }
+
+  function togglePomodoro() {
+    if (pomoRunning) {
+      clearInterval(pomoInterval);
+      pomoRunning = false;
+    } else {
+      pomoRunning = true;
+      pomoInterval = setInterval(() => {
+        if (pomoSeconds <= 0) {
+          clearInterval(pomoInterval);
+          pomoRunning = false;
+
+          if (!isBreak) {
+            // Focus session complete → increment counter
+            pomoSessions.count++;
+            lsSave('pomoSessions', pomoSessions);
+            alert('🍅 Focus session complete! Time for a break.');
+            isBreak = true;
+            pomoSeconds = BREAK_SECS;
+          } else {
+            // Break complete
+            alert('☕ Break over! Ready to focus?');
+            isBreak = false;
+            pomoSeconds = FOCUS_SECS;
+          }
+        } else {
+          pomoSeconds--;
+        }
+        renderPomodoro();
+      }, 1000);
+    }
+    renderPomodoro();
+  }
+
+  function resetPomodoro() {
+    clearInterval(pomoInterval);
+    pomoRunning = false;
+    isBreak = false;
+    pomoSeconds = FOCUS_SECS;
+    renderPomodoro();
+  }
+
+  renderPomodoro();
+
+
+  // ============================================================
+  // UTILITY: Escape HTML to prevent XSS when rendering user input
+  // ============================================================
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  </script>
+
+</body>
+</html>
